@@ -90,3 +90,59 @@ function enregistrerCategorie(): void{
 
     $categories[] = $categorie;
 }
+
+//4 ajouter un produit dans une categorie existante
+
+function rechercheProduitParReference(array $produits, string $reference): int|bool{
+    foreach ($produits as $index => $produit) {
+        if($produit["reference"] === $reference){
+            return $index;
+        }
+    }
+    return false;
+}
+
+function rechercheCategorieExist(array $categories): int{
+    do{
+        $code = saisieChaine("Entrez le code de la categorie : ");
+        $indexCategorie = rechercheCategorieParCle($categories,"code",$code);
+        if($indexCategorie === false){
+            echo "Categorie introuvable\n";
+        }
+    }while($indexCategorie === false);
+    return $indexCategorie;
+}
+
+function saisieIntControl(string $message): int{
+    do{
+        $value = (int) readline($message);
+    }while($value <= 0);
+
+    return $value;
+}
+function saisieProduit(array $produits): array{
+
+    $nom = saisieChaine("Entrez le nom : ");
+    while(!champObligatoire($nom, "Le nom est obligatoire")){
+        $nom = saisieChaine("Entrez le nom : ");
+    }
+
+    $reference = saisieChampObligatoireEtUnique($produits, "Entrez la reference : ", "Reference obligatoire", "reference");
+    $quantite = saisieIntControl("entrer la quantite");
+    $prix = saisieIntControl("entrer la prix");
+
+    return [
+        "nom" => $nom,
+        "reference" => $reference,
+        "prix" => $prix,
+        "quantite" => $quantite
+    ];
+}
+
+function enregistrerProduit(): void{
+    global $categories;
+    $indexCategorie = rechercheCategorieExist($categories);
+    $produit = saisieProduit($categories[$indexCategorie]["produits"]);
+    $categories[$indexCategorie]["produits"][] = $produit;
+    echo "Produit ajoute avec succes.\n";
+}
